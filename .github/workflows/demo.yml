@@ -25,10 +25,14 @@ jobs:
         run: |
           SDK=${ANDROID_HOME}
           ADB=$SDK/platform-tools/adb
+          export ANDROID_AVD_HOME=$HOME/.android/avd
+          export ANDROID_SDK_HOME=$HOME
+          export ANDROID_USER_HOME=$HOME/.android
+          mkdir -p $ANDROID_AVD_HOME
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$SDK/cmdline-tools/latest/bin/sdkmanager" "system-images;android-31;default;x86_64" "emulator" "platform-tools" > /dev/null
           echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd -n test -k "system-images;android-31;default;x86_64" -d pixel_6
-          "$SDK/emulator/emulator" -avd test -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -camera-back none -memory 3072 -cores 4 -accel on > emulator.log 2>&1 &
+          "$SDK/emulator/emulator" -avd test -datadir $HOME/.android -port 5554 -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -camera-back none -memory 3072 -cores 4 -accel on > emulator.log 2>&1 &
           timeout 600 "$ADB" wait-for-device
           until [ "$("$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; do sleep 5; done
           echo BOOTED
