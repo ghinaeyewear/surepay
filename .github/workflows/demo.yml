@@ -48,7 +48,7 @@ jobs:
           sleep 4
           "$ADB" shell monkey -p com.anonymous.surepay -c android.intent.category.LAUNCHER 1
           sleep 20
-          python3 demo-drive.py 9RGfErZEfERWypMaN9Fw8xo8XjAG733WcFtNVhnLpZUn 2>&1 | tee drive.log
+          export PATH=$SDK/platform-tools:$PATH && python3 demo-drive.py 9RGfErZEfERWypMaN9Fw8xo8XjAG733WcFtNVhnLpZUn 2>&1 | tee drive.log
           sleep 8
           "$ADB" shell "pkill -l2 screenrecord" || true
           sleep 6
