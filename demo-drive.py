@@ -96,7 +96,7 @@ def main():
                 wait_text(pattern, arg or 60)
             elif step == 'text':
                 value = provider if arg == 'PROVIDER_ADDRESS' else pattern
-                sh(['input', 'text', value])
+                sh(['input', 'text', value.replace(' ', '%s')])
                 time.sleep(1)
             elif step == 'screenshot':
                 screenshot(f'{arg}.png')
