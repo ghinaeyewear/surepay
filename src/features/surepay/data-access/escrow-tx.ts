@@ -105,6 +105,16 @@ export async function requestDevnetAirdrop(address: string, sol = 1): Promise<st
   return sig
 }
 
+/** Sign and send with the local (demo-mode) wallet keypair. */
+export async function localSignAndSend(tx: Transaction, payer: Keypair, extra?: Keypair): Promise<string> {
+  if (extra && extra.publicKey.toBase58() !== payer.publicKey.toBase58()) tx.partialSign(extra)
+  tx.sign(payer)
+  const connection = devnetConnection()
+  const sig = await connection.sendRawTransaction(tx.serialize())
+  await connection.confirmTransaction(sig, 'confirmed')
+  return sig
+}
+
 export async function getBalance(address: string): Promise<number> {
   return devnetConnection().getBalance(new PublicKey(address))
 }

@@ -21,6 +21,7 @@ import {
 } from '@/features/surepay/data-access/escrow-tx'
 import { CG_ATTRIBUTION, fetchTokenRisk, type CgTokenRisk } from '@/features/surepay/data-access/cg'
 import { QrMatrix } from '@/features/surepay/ui/qr-matrix'
+import { getDemoSession, isDemoMode } from '@/features/surepay/data-access/demo-session'
 
 const STEPS: EscrowContract['status'][] = ['draft', 'funded', 'work_done', 'released']
 
@@ -67,20 +68,30 @@ export default function ContractDetail() {
     try {
       const c = getContract(String(id))
       if (!c) throw new Error('Kontrak tidak ditemukan')
-      if (!solWallet) throw new Error('Embedded wallet belum siap — tunggu sebentar')
       const escrow = createEscrowKeypair()
-      const provider = await solWallet.getProvider()
       const tx = await buildDepositTransaction({
         buyerAddress: c.buyerAddress,
         escrowAddress: escrow.address,
         lamports: c.amountAtomic,
         contractId: c.id,
       })
-      const signature = await privySignAndSend(provider, tx)
+      let signature: string
+      if (isDemoMode()) {
+        const { localSignAndSend } = await import('@/features/surepay/data-access/escrow-tx')
+        const demo = getDemoSession()
+        if (!demo) throw new Error('Sesi demo tidak ada')
+        const buyerKp = loadEscrowKeypair(demo.secretB64)
+        if (buyerKp.publicKey.toBase58() !== c.buyerAddress) throw new Error('Wallet demo berbeda dari alamat pembeli')
+        signature = await localSignAndSend(tx, buyerKp)
+      } else {
+        if (!solWallet) throw new Error('Embedded wallet belum siap — tunggu sebentar')
+        const provider = await solWallet.getProvider()
+        signature = await privySignAndSend(provider, tx)
+      }
       patchContract(c.id, {
         status: 'funded',
         escrowAddress: escrow.address,
-        escrowSecretB64: Buffer.from(escrow.secretB64, 'base64').toString('base64'),
+        escrowSecretB64: escrow.secretB64,
         depositSignature: signature,
         fundedAt: Date.now(),
         releaseCode: String(Math.floor(100000 + Math.random() * 900000)),

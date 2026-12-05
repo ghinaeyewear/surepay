@@ -4,6 +4,7 @@ import { useLoginWithEmail, usePrivy } from '@privy-io/expo'
 import { Text } from 'heroui-native'
 
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
+import { createDemoSession, setDemoMode } from '@/features/surepay/data-access/demo-session'
 
 export default function Login() {
   const { user } = usePrivy()
@@ -73,6 +74,15 @@ export default function Login() {
             </>
           )}
           {error && <Text className="text-xs text-red-500">{error}</Text>}
+          <Text
+            onPress={() => {
+              createDemoSession()
+              setDemoMode(true)
+            }}
+            className="text-center text-xs text-neutral-400 underline"
+          >
+            Masuk mode demo (wallet devnet lokal, tanpa email)
+          </Text>
           <Text className="text-xs text-neutral-500">
             Login via Privy email — wallet Solana embedded dibuat otomatis.
           </Text>

@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Drive the SUREPAY demo on an emulator via adb + uiautomator dumps.
+
+Usage: python3 demo-drive.py            # runs the scripted flow
+Steps format: ("text", action) where action = tap|back, text = regex matched
+against node text/content-desc; waits until the text appears before acting.
+"""
+import re
+import subprocess
+import sys
+import time
+
+ADB = 'adb'
+
+def sh(cmd, timeout=60):
+    return subprocess.run([ADB, 'shell'] + cmd, capture_output=True, text=True, timeout=timeout)
+
+def dump():
+    for _ in range(3):
+        r = sh(['uiautomator', 'dump', '/sdcard/ui.xml'], timeout=30)
+        if 'dumped' in (r.stdout + r.stderr).lower():
+            xml = subprocess.run([ADB, 'exec-out', 'cat', '/sdcard/ui.xml'], capture_output=True, text=True).stdout
+            if xml.strip():
+                return xml
+        time.sleep(2)
+    raise RuntimeError('uiautomator dump failed')
+
+NODE_RE = re.compile(r'<node[^>]*?text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"')
+
+def find_nodes(xml):
+    for m in NODE_RE.finditer(xml):
+        text, desc, x1, y1, x2, y2 = m.group(1), m.group(2), *map(int, m.group(3, 4, 5, 6))
+        yield (text, desc, (x1 + x2) // 2, (y1 + y2) // 2)
+
+def tap_text(pattern, timeout=60):
+    rx = re.compile(pattern, re.I)
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        xml = dump()
+        for text, desc, cx, cy in find_nodes(xml):
+            if rx.search(text) or rx.search(desc):
+                print(f'TAP "{text or desc}" @ {cx},{cy}', flush=True)
+                sh(['input', 'tap', str(cx), str(cy)])
+                time.sleep(2.5)
+                return (text or desc, cx, cy)
+        time.sleep(2)
+    raise RuntimeError(f'text not found: {pattern}')
+
+def wait_text(pattern, timeout=60):
+    rx = re.compile(pattern, re.I)
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        xml = dump()
+        for text, desc, *_ in find_nodes(xml):
+            if rx.search(text) or rx.search(desc):
+                print(f'WAIT ok: "{text or desc}"', flush=True)
+                return
+        time.sleep(2)
+    raise RuntimeError(f'wait failed: {pattern}')
+
+def screenshot(name):
+    sh(['screencap', '-p', f'/sdcard/{name}'])
+    subprocess.run([ADB, 'pull', f'/sdcard/{name}', name], capture_output=True)
+
+FLOW = [
+    ('tap', r'SUREPAY|mode demo', None),        # login screen visible
+    ('tap', r'mode demo', None),                # enter demo mode
+    ('wait', r'Buat Kontrak Escrow', None),
+    ('tap', r'Buat Kontrak Escrow', None),
+    ('tap', r'Judul', None),                    # focus title field
+    ('text', r'Desain logo kafe', None),
+    ('tap', r'Alamat wallet', None),
+    ('text', None, 'PROVIDER_ADDRESS'),         # placeholder replaced at runtime
+    ('tap', r'Cek pasar', None),                # CoinGecko risk check
+    ('wait', r'Risiko|risiko', 30),
+    ('tap', r'Lanjut', None),
+    ('wait', r'Deposit ke Escrow', None),
+    ('tap', r'Deposit ke Escrow', None),
+    ('wait', r'QR penyerahan', 120),            # waiting for devnet confirm
+    ('screenshot', 'qr', None),
+    ('tap', r'Pindai QR penyerahan', None),
+    ('wait', r'Lepas dana', None),
+    ('tap', r'Lepas dana', None),
+    ('wait', r'Dana dilepas', 120),
+    ('screenshot', 'released', None),
+]
+
+def main():
+    provider = sys.argv[1] if len(sys.argv) > 1 else ''
+    time.sleep(2)
+    for step, pattern, arg in FLOW:
+        try:
+            if step == 'tap':
+                tap_text(pattern)
+            elif step == 'wait':
+                wait_text(pattern, arg or 60)
+            elif step == 'text':
+                value = provider if arg == 'PROVIDER_ADDRESS' else pattern
+                sh(['input', 'text', value])
+                time.sleep(1)
+            elif step == 'screenshot':
+                screenshot(f'{arg}.png')
+        except Exception as e:
+            print(f'WARN step {step} {pattern}: {e}', flush=True)
+            screenshot('fail.png')
+            if step in ('wait',):
+                continue
+    screenshot('final.png')
+    print('DEMO DRIVE DONE', flush=True)
+
+if __name__ == '__main__':
+    main()

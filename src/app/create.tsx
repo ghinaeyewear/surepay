@@ -7,6 +7,7 @@ import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { SUPPORTED_ASSETS, fetchTokenRisk, type CgTokenRisk, CG_ATTRIBUTION } from '@/features/surepay/data-access/cg'
 import { isValidAddress, newContractId, upsertContract, type EscrowContract } from '@/features/surepay/data-access/escrow-store'
 import { solToLamports } from '@/features/surepay/data-access/escrow-tx'
+import { getDemoSession, isDemoMode } from '@/features/surepay/data-access/demo-session'
 import { usePrivy } from '@privy-io/expo'
 
 export default function CreateContract() {
@@ -22,7 +23,9 @@ export default function CreateContract() {
   const [error, setError] = useState<string | null>(null)
 
   const buyerAddress =
-    (user?.linked_accounts?.find((a) => a.type === 'wallet') as { address?: string } | undefined)?.address ?? ''
+    (isDemoMode() ? getDemoSession()?.address : undefined) ??
+    (user?.linked_accounts?.find((a) => a.type === 'wallet') as { address?: string } | undefined)?.address ??
+    ''
 
   const checkRisk = async (coinId: string) => {
     setChecking(true)
