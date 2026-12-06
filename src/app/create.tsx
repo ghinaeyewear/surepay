@@ -62,6 +62,7 @@ export default function CreateContract() {
     router.push(`/contract/${id}`)
   }
 
+  console.log('CREATE SCREEN RENDER')
   return (
     <ScrollView className="flex-1 bg-black" contentContainerStyle={{ padding: 20, gap: 14 }}>
       <Text className="text-2xl font-bold text-white">Buat Kontrak Escrow</Text>

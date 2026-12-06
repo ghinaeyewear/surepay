@@ -62,7 +62,7 @@ export function SurepayHome() {
         {balance !== null && <Text className="text-sm text-neutral-400">Saldo: {balance} SOL</Text>}
       </View>
 
-      <Text onPress={() => router.push('/create')} className="rounded-2xl bg-violet-600 py-4 text-center font-bold text-white">
+      <Text onPress={() => { console.log('PUSH CREATE'); try { router.push('/create') } catch (e) { console.log('PUSH ERR', String(e)) } }} className="rounded-2xl bg-violet-600 py-4 text-center font-bold text-white">
         + Buat Kontrak Escrow
       </Text>
 
