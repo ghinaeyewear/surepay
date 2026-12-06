@@ -53,7 +53,7 @@ jobs:
           "$ADB" shell screencap -p /sdcard/s1.png
           "$ADB" pull /sdcard/s1.png s1.png || true
           export PATH=$SDK/platform-tools:$PATH && python3 demo-drive.py 9RGfErZEfERWypMaN9Fw8xo8XjAG733WcFtNVhnLpZUn 2>&1 | tee drive.log
-          sleep 3
+          sleep 15
           $ADB shell 'kill -2 $(pidof screenrecord)' || true
           sleep 6
           "$ADB" logcat -d > logcat.txt || true
