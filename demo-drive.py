@@ -32,6 +32,10 @@ def find_nodes(xml):
         text, desc, x1, y1, x2, y2 = m.group(1), m.group(2), *map(int, m.group(3, 4, 5, 6))
         yield (text, desc, (x1 + x2) // 2, (y1 + y2) // 2)
 
+def deeplink(path):
+    sh(['am', 'start', '-a', 'android.intent.action.VIEW', '-d', f'surepay://{path}'], timeout=60)
+    time.sleep(4)
+
 def tap_text(pattern, timeout=60):
     rx = re.compile(pattern, re.I)
     deadline = time.time() + timeout
@@ -67,6 +71,7 @@ FLOW = [
     ('tap', r'mode demo', None),                # enter demo mode
     ('wait', r'Buat Kontrak Escrow', None),
     ('tap', r'Buat Kontrak Escrow', None),
+    ('deeplink-fallback', r'Judul', 'create'),
     ('screenshot', None, 'aftercreate'),
     ('rawdump', None, 'aftercreate.xml'),
     ('tap', r'Judul', None),                    # focus title field
@@ -108,7 +113,17 @@ def main():
     for step, pattern, arg in FLOW:
         try:
             if step == 'tap':
-                tap_text(pattern)
+                try:
+                    tap_text(pattern, timeout=15)
+                except Exception:
+                    raise
+            elif step == 'deeplink-fallback':
+                # if pattern not on screen, deep-link to arg
+                try:
+                    wait_text(pattern, timeout=10)
+                except Exception:
+                    deeplink(arg)
+                    wait_text(pattern, timeout=30)
             elif step == 'wait':
                 wait_text(pattern, arg or 60)
             elif step == 'text':
