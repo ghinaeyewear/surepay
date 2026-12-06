@@ -67,6 +67,8 @@ FLOW = [
     ('tap', r'mode demo', None),                # enter demo mode
     ('wait', r'Buat Kontrak Escrow', None),
     ('tap', r'Buat Kontrak Escrow', None),
+    ('screenshot', None, 'aftercreate'),
+    ('rawdump', None, 'aftercreate.xml'),
     ('tap', r'Judul', None),                    # focus title field
     ('text', r'Desain logo kafe', None),
     ('tap', r'Alamat wallet', None),
@@ -113,6 +115,9 @@ def main():
                 value = provider if arg == 'PROVIDER_ADDRESS' else pattern
                 sh(['input', 'text', value.replace(' ', '%s')])
                 time.sleep(1)
+            elif step == 'rawdump':
+                xml = dump()
+                open(arg, 'w').write(xml)
             elif step == 'screenshot':
                 screenshot(f'{arg}.png')
         except Exception as e:
