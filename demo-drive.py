@@ -114,7 +114,7 @@ FLOW = [
     ('fill', None, '1:PROVIDER_ADDRESS'),       # placeholder replaced at runtime
     ('fill', None, '2:1'),
     ('tap', r'Cek pasar', None),                # CoinGecko risk check
-    ('wait', r'Risiko|risiko', 30),
+    ('wait', r'Risiko|risiko', 90),
     ('tap', r'Lanjut', None),
     ('wait', r'Deposit ke Escrow', None),
     ('tap', r'Deposit ke Escrow', None),

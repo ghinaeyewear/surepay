@@ -66,7 +66,9 @@ export async function buildReleaseTransaction(opts: {
   const balance = await connection.getBalance(escrow)
   if (balance <= 0) throw new Error('Escrow kosong — deposit belum dilakukan')
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed')
-  const fee = 10_000 // ~2 signature fee (devnet demo)
+  // escrow account must stay rent-exempt; provider account is created by the transfer
+  const rent = await connection.getMinimumBalanceForRentExemption(0)
+  const fee = rent + 10_000
   const sendAmount = balance - fee
   if (sendAmount <= 0) throw new Error('Saldo escrow tidak cukup untuk fee')
   const tx = new Transaction({ blockhash, lastValidBlockHeight, feePayer: escrow })
