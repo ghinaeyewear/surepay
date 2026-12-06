@@ -29,6 +29,19 @@ config.resolver.extraNodeModules = {
   worker_threads: require.resolve('./stubs/empty.js'),
   http2: require.resolve('./stubs/empty.js'),
 }
+
+// jose ships separate Node/browser builds; Metro picks the Node ESM build,
+// whose runtime/flags.js reads process.versions.node and crashes on launch.
+// Force the browser build.
+const JOSE_BROWSER = path.join(__dirname, 'node_modules/jose/dist/browser/index.js')
+const baseResolveRequest = config.resolver.resolveRequest
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (moduleName === 'jose') {
+    return { type: 'sourceFile', filePath: JOSE_BROWSER }
+  }
+  if (baseResolveRequest) return baseResolveRequest(context, moduleName, platform)
+  return context.resolveRequest(context, moduleName, platform)
+}
 // Apply uniwind modifications before exporting
 const uniwindConfig = withUniwindConfig(config, {
   // relative path to your global.css file
