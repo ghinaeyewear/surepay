@@ -32,9 +32,12 @@ def find_nodes(xml):
         text, desc, x1, y1, x2, y2 = m.group(1), m.group(2), *map(int, m.group(3, 4, 5, 6))
         yield (text, desc, (x1 + x2) // 2, (y1 + y2) // 2)
 
-def deeplink(path):
+def deeplink(path, cold=False):
+    if cold:
+        sh(['am', 'force-stop', 'com.anonymous.surepay'])
+        time.sleep(2)
     sh(['am', 'start', '-a', 'android.intent.action.VIEW', '-d', f'surepay://{path}'], timeout=60)
-    time.sleep(4)
+    time.sleep(5)
 
 def tap_text(pattern, timeout=60):
     rx = re.compile(pattern, re.I)
@@ -122,8 +125,8 @@ def main():
                 try:
                     wait_text(pattern, timeout=10)
                 except Exception:
-                    deeplink(arg)
-                    wait_text(pattern, timeout=30)
+                    deeplink(arg, cold=True)
+                    wait_text(pattern, timeout=40)
             elif step == 'wait':
                 wait_text(pattern, arg or 60)
             elif step == 'text':
