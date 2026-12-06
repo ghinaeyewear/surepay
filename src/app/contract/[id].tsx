@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { useLocalSearchParams } from 'expo-router'
 import { Text } from 'heroui-native'
 import { useEmbeddedSolanaWallet } from '@privy-io/expo'
+import { setDemoView } from '@/features/surepay/data-access/demo-session'
 
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import {
@@ -33,8 +34,7 @@ type SolPrivyWallet = {
 export default function ContractDetail({ contractId: contractIdProp }: { contractId?: string }) {
   const { id: routeId } = useLocalSearchParams<{ id: string }>()
   const id = contractIdProp ?? routeId
-  const router = useRouter()
-  const [contract, setContract] = useState<EscrowContract | null>(null)
+    const [contract, setContract] = useState<EscrowContract | null>(null)
   const [busy, setBusy] = useState<'fund' | 'release' | 'airdrop' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [risk, setRisk] = useState<CgTokenRisk | null>(null)
@@ -134,7 +134,7 @@ export default function ContractDetail({ contractId: contractIdProp }: { contrac
 
   return (
     <ScrollView className="flex-1 bg-black" contentContainerStyle={{ padding: 20, gap: 14 }}>
-      <Text onPress={() => router.back()} className="text-neutral-500">← Kembali</Text>
+      <Text onPress={() => setDemoView('')} className="text-neutral-500">← Kembali</Text>
       <Text className="text-2xl font-bold text-white">{contract?.title ?? '...'}</Text>
       <Text className="text-sm text-neutral-400">
         {contract?.amountLabel} → penyedia jasa {contract?.providerAddress?.slice(0, 8) || '…'}…

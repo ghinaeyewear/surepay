@@ -40,6 +40,24 @@ def deeplink(path, cold=False):
     sh(['am', 'start', '-a', 'android.intent.action.VIEW', '-d', f'surepay://{path}'], timeout=60)
     time.sleep(5)
 
+def fill_edittext(n, value, timeout=30):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        xml = dump()
+        ets = [nd for nd in find_nodes(xml) if 'EditText' in nd[2]]
+        if len(ets) > n:
+            text, desc, cls, cx, cy = ets[n]
+            if value and value.split('.')[0] in text:
+                print(f'FILL[{n}] ok: {text[:30]}', flush=True)
+                return
+            sh(['input', 'swipe', str(cx), str(cy), str(cx), str(cy), '150'])
+            time.sleep(2)
+            sh(['input', 'text', value.replace(' ', '%s')])
+            time.sleep(2)
+            continue
+        time.sleep(2)
+    raise RuntimeError(f'fill[{n}] failed')
+
 def tap_edittext(n, timeout=30):
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -92,12 +110,9 @@ FLOW = [
     ('deeplink-fallback', r'Buat Kontrak Escrow', 'create'),
     ('screenshot', None, 'aftercreate'),
     ('rawdump', None, 'aftercreate.xml'),
-    ('edittext', None, '0'),                    # title field
-    ('text', r'Desain logo kafe', None),
-    ('edittext', None, '1'),
-    ('text', None, 'PROVIDER_ADDRESS'),         # placeholder replaced at runtime
-    ('edittext', None, '2'),
-    ('text', r'1', None),
+    ('fill', None, '0:Desain logo kafe'),
+    ('fill', None, '1:PROVIDER_ADDRESS'),       # placeholder replaced at runtime
+    ('fill', None, '2:1'),
     ('tap', r'Cek pasar', None),                # CoinGecko risk check
     ('wait', r'Risiko|risiko', 30),
     ('tap', r'Lanjut', None),
@@ -130,7 +145,10 @@ def main():
             sh(['screencap', '-p', '/sdcard/launch-fail.png'])
     for step, pattern, arg in FLOW:
         try:
-            if step == 'edittext':
+            if step == 'fill':
+                v = provider if arg.split(':', 1)[1] == 'PROVIDER_ADDRESS' else arg.split(':', 1)[1]
+                fill_edittext(int(arg.split(':', 1)[0]), v)
+            elif step == 'edittext':
                 tap_edittext(int(arg or 0))
             elif step == 'tap':
                 try:

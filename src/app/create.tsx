@@ -1,20 +1,18 @@
 import { StyleSheet, TextInput, View, ScrollView } from 'react-native'
 import { useState } from 'react'
-import { useRouter } from 'expo-router'
 import { Text } from 'heroui-native'
 
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { SUPPORTED_ASSETS, fetchTokenRisk, type CgTokenRisk, CG_ATTRIBUTION } from '@/features/surepay/data-access/cg'
 import { isValidAddress, newContractId, upsertContract, type EscrowContract } from '@/features/surepay/data-access/escrow-store'
 import { solToLamports } from '@/features/surepay/data-access/escrow-tx'
-import { getDemoSession, isDemoMode } from '@/features/surepay/data-access/demo-session'
+import { getDemoSession, isDemoMode, setDemoView } from '@/features/surepay/data-access/demo-session'
 import { usePrivy } from '@privy-io/expo'
 
 console.log('CREATE MODULE LOADED')
 
 export default function CreateContract() {
-  const router = useRouter()
-  const { user } = usePrivy()
+    const { user } = usePrivy()
   const [title, setTitle] = useState('')
   const [providerAddress, setProviderAddress] = useState('')
   const [amount, setAmount] = useState('0.1')
@@ -61,7 +59,7 @@ export default function CreateContract() {
       createdAt: Date.now(),
     }
     upsertContract(contract)
-    router.push(`/contract/${id}`)
+    setDemoView(`contract:${id}`)
   }
 
   console.log('CREATE SCREEN RENDER')
