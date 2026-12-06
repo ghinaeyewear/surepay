@@ -81,7 +81,7 @@ def tap_text(pattern, timeout=60):
             if rx.search(text) or rx.search(desc):
                 print(f'TAP "{text or desc}" @ {cx},{cy}', flush=True)
                 sh(['input', 'tap', str(cx), str(cy)])
-                time.sleep(2.5)
+                time.sleep(1.5)
                 return (text or desc, cx, cy)
         time.sleep(2)
     raise RuntimeError(f'text not found: {pattern}')
@@ -95,7 +95,7 @@ def wait_text(pattern, timeout=60):
             if rx.search(text) or rx.search(desc):
                 print(f'WAIT ok: "{text or desc}"', flush=True)
                 return
-        time.sleep(2)
+        time.sleep(1.5)
     raise RuntimeError(f'wait failed: {pattern}')
 
 def screenshot(name):

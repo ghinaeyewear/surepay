@@ -43,19 +43,29 @@ jobs:
           "$ADB" shell settings put global transition_animation_scale 0
           "$ADB" shell settings put global animator_duration_scale 0
           "$ADB" shell settings put global airplane_mode_on 0
-          # start screen recording in background (max 180s per file)
-          "$ADB" shell "screenrecord --time-limit 170 --size 720x1560 /sdcard/demo1.mp4" &
+          # sequential screen records: each file finalizes at its time limit
+          ( "$ADB" shell "screenrecord --time-limit 170 --size 720x1560 /sdcard/demo1.mp4"; \
+            "$ADB" shell "screenrecord --time-limit 170 --size 720x1560 /sdcard/demo2.mp4"; \
+            "$ADB" shell "screenrecord --time-limit 170 --size 720x1560 /sdcard/demo3.mp4" ) &
           sleep 4
           "$ADB" shell am start -W -n com.anonymous.surepay/.MainActivity || true
           sleep 25
           "$ADB" shell screencap -p /sdcard/s1.png
           "$ADB" pull /sdcard/s1.png s1.png || true
           export PATH=$SDK/platform-tools:$PATH && python3 demo-drive.py 9RGfErZEfERWypMaN9Fw8xo8XjAG733WcFtNVhnLpZUn 2>&1 | tee drive.log
-          sleep 8
-          "$ADB" shell "pkill -l2 screenrecord" || true
+          sleep 3
+          "$ADB" shell "kill -2 $(pidof screenrecord)" || true
           sleep 6
           "$ADB" logcat -d > logcat.txt || true
-          "$ADB" pull /sdcard/demo1.mp4 demo.mp4 || true
+          "$ADB" pull /sdcard/demo1.mp4 demo1.mp4 || true
+          "$ADB" pull /sdcard/demo2.mp4 demo2.mp4 || true
+          "$ADB" pull /sdcard/demo3.mp4 demo3.mp4 || true
+          sudo apt-get install -y ffmpeg >/dev/null 2>&1 || true
+          # concat finished segments (drop empty/missing)
+          for f in demo1.mp4 demo2.mp4 demo3.mp4; do
+            [ -s "$f" ] && echo "file '$f'" >> list.txt || true
+          done
+          if [ -f list.txt ]; then ffmpeg -y -f concat -safe 0 -i list.txt -c copy demo.mp4 || cp demo1.mp4 demo.mp4; else cp demo1.mp4 demo.mp4 2>/dev/null || true; fi
           ls -la demo.mp4 emulator.log drive.log 2>/dev/null
 
       - name: Pull screenshots
