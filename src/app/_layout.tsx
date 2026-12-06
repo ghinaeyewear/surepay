@@ -43,6 +43,14 @@ function AppTabs() {
         }}
       />
       <Tabs.Screen
+        name="create"
+        options={{ headerShown: false, href: null, title: 'Buat Kontrak' }}
+      />
+      <Tabs.Screen
+        name="contract/[id]"
+        options={{ headerShown: false, href: null, title: 'Kontrak' }}
+      />
+      <Tabs.Screen
         name="tools"
         options={{
           tabBarIcon: ({ color, focused, size }) => (
