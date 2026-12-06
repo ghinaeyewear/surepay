@@ -1,4 +1,5 @@
 import { usePrivy } from '@privy-io/expo'
+import { isDemoMode } from '@/features/surepay/data-access/demo-session'
 import { Text } from 'heroui-native'
 import { useRouter } from 'expo-router'
 
@@ -9,7 +10,7 @@ export default function Wallet() {
   const { user } = usePrivy()
   const router = useRouter()
 
-  if (!user) {
+  if (!user && !isDemoMode()) {
     return (
       <ShellUiPage>
         <Text className="mt-20 text-center text-neutral-500">Memuat...</Text>
