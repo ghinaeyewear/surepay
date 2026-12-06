@@ -46,6 +46,16 @@ export function getDemoView(): string {
   return mmkv.getString('view') ?? ''
 }
 
+let viewListeners: (() => void)[] = []
+
 export function setDemoView(v: string) {
   mmkv.set('view', v)
+  for (const l of viewListeners) l()
+}
+
+export function onDemoViewChange(l: () => void): () => void {
+  viewListeners.push(l)
+  return () => {
+    viewListeners = viewListeners.filter((x) => x !== l)
+  }
 }

@@ -25,12 +25,13 @@ def dump():
         time.sleep(2)
     raise RuntimeError('uiautomator dump failed')
 
-NODE_RE = re.compile(r'<node[^>]*?text="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"')
+NODE_RE = re.compile(r'<node[^>]*?text="([^"]*)"[^>]*?class="([^"]*)"[^>]*?content-desc="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"')
 
 def find_nodes(xml):
     for m in NODE_RE.finditer(xml):
-        text, desc, x1, y1, x2, y2 = m.group(1), m.group(2), *map(int, m.group(3, 4, 5, 6))
-        yield (text, desc, (x1 + x2) // 2, (y1 + y2) // 2)
+        text, cls, desc = m.group(1), m.group(2), m.group(3)
+        x1, y1, x2, y2 = map(int, m.group(4, 5, 6, 7))
+        yield (text, desc, cls, (x1 + x2) // 2, (y1 + y2) // 2)
 
 def deeplink(path, cold=False):
     if cold:
@@ -39,12 +40,26 @@ def deeplink(path, cold=False):
     sh(['am', 'start', '-a', 'android.intent.action.VIEW', '-d', f'surepay://{path}'], timeout=60)
     time.sleep(5)
 
+def tap_edittext(n, timeout=30):
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        xml = dump()
+        ets = [nd for nd in find_nodes(xml) if 'EditText' in nd[2]]
+        if len(ets) > n:
+            text, desc, cls, cx, cy = ets[n]
+            print(f'TAP EDITTEXT[{n}] @ {cx},{cy}', flush=True)
+            sh(['input', 'swipe', str(cx), str(cy), str(cx), str(cy), '150'])
+            time.sleep(2)
+            return
+        time.sleep(2)
+    raise RuntimeError(f'edittext[{n}] not found')
+
 def tap_text(pattern, timeout=60):
     rx = re.compile(pattern, re.I)
     deadline = time.time() + timeout
     while time.time() < deadline:
         xml = dump()
-        for text, desc, cx, cy in find_nodes(xml):
+        for text, desc, cls, cx, cy in find_nodes(xml):
             if rx.search(text) or rx.search(desc):
                 print(f'TAP "{text or desc}" @ {cx},{cy}', flush=True)
                 sh(['input', 'tap', str(cx), str(cy)])
@@ -74,14 +89,14 @@ FLOW = [
     ('tap', r'mode demo', None),                # enter demo mode
     ('wait', r'Buat Kontrak Escrow', None),
     ('tap', r'Buat Kontrak Escrow', None),
-    ('deeplink-fallback', r'Judul', 'create'),
+    ('deeplink-fallback', r'Buat Kontrak Escrow', 'create'),
     ('screenshot', None, 'aftercreate'),
     ('rawdump', None, 'aftercreate.xml'),
-    ('tap', r'Judul', None),                    # focus title field
+    ('edittext', None, '0'),                    # title field
     ('text', r'Desain logo kafe', None),
-    ('tap', r'Alamat wallet', None),
+    ('edittext', None, '1'),
     ('text', None, 'PROVIDER_ADDRESS'),         # placeholder replaced at runtime
-    ('tap', r'Nominal', None),
+    ('edittext', None, '2'),
     ('text', r'1', None),
     ('tap', r'Cek pasar', None),                # CoinGecko risk check
     ('wait', r'Risiko|risiko', 30),
@@ -115,7 +130,9 @@ def main():
             sh(['screencap', '-p', '/sdcard/launch-fail.png'])
     for step, pattern, arg in FLOW:
         try:
-            if step == 'tap':
+            if step == 'edittext':
+                tap_edittext(int(arg or 0))
+            elif step == 'tap':
                 try:
                     tap_text(pattern, timeout=15)
                 except Exception:
