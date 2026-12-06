@@ -63,7 +63,7 @@ def screenshot(name):
     subprocess.run([ADB, 'pull', f'/sdcard/{name}', name], capture_output=True)
 
 FLOW = [
-    ('tap', r'SUREPAY|mode demo', None),        # login screen visible
+    ('wait', r'SUREPAY', 60),                   # login screen visible
     ('tap', r'mode demo', None),                # enter demo mode
     ('wait', r'Buat Kontrak Escrow', None),
     ('tap', r'Buat Kontrak Escrow', None),
@@ -88,6 +88,19 @@ FLOW = [
 def main():
     provider = sys.argv[1] if len(sys.argv) > 1 else ''
     time.sleep(2)
+    # launch the app robustly (retry until its UI shows up)
+    sh(['input', 'keyevent', 'KEYCODE_HOME'])
+    for attempt in range(3):
+        sh(['am', 'force-stop', 'com.anonymous.surepay'])
+        time.sleep(2)
+        r = sh(['am', 'start', '-W', '-n', 'com.anonymous.surepay/.MainActivity'], timeout=120)
+        print('am start:', (r.stdout + r.stderr).strip()[:200], flush=True)
+        try:
+            wait_text(r'SUREPAY|mode demo|Buat Kontrak|Login|email', timeout=180)
+            break
+        except Exception as e:
+            print(f'WARN launch attempt {attempt}: {e}', flush=True)
+            sh(['screencap', '-p', '/sdcard/launch-fail.png'])
     for step, pattern, arg in FLOW:
         try:
             if step == 'tap':
