@@ -10,6 +10,8 @@ import { solToLamports } from '@/features/surepay/data-access/escrow-tx'
 import { getDemoSession, isDemoMode } from '@/features/surepay/data-access/demo-session'
 import { usePrivy } from '@privy-io/expo'
 
+console.log('CREATE MODULE LOADED')
+
 export default function CreateContract() {
   const router = useRouter()
   const { user } = usePrivy()
