@@ -2,12 +2,14 @@ import { StyleSheet, TextInput, View } from 'react-native'
 import { useState } from 'react'
 import { useLoginWithEmail, usePrivy } from '@privy-io/expo'
 import { Text } from 'heroui-native'
+import { useRouter } from 'expo-router'
 
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { createDemoSession, setDemoMode } from '@/features/surepay/data-access/demo-session'
 
 export default function Login() {
   const { user } = usePrivy()
+  const router = useRouter()
   const { sendCode, loginWithCode, state } = useLoginWithEmail()
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
@@ -78,6 +80,7 @@ export default function Login() {
             onPress={() => {
               createDemoSession()
               setDemoMode(true)
+              router.replace('/')
             }}
             className="text-center text-xs text-neutral-400 underline"
           >
