@@ -71,6 +71,8 @@ FLOW = [
     ('text', r'Desain logo kafe', None),
     ('tap', r'Alamat wallet', None),
     ('text', None, 'PROVIDER_ADDRESS'),         # placeholder replaced at runtime
+    ('tap', r'Nominal', None),
+    ('text', r'1', None),
     ('tap', r'Cek pasar', None),                # CoinGecko risk check
     ('wait', r'Risiko|risiko', 30),
     ('tap', r'Lanjut', None),

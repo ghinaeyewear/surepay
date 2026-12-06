@@ -66,9 +66,9 @@ export default function CreateContract() {
     <ScrollView className="flex-1 bg-black" contentContainerStyle={{ padding: 20, gap: 14 }}>
       <Text className="text-2xl font-bold text-white">Buat Kontrak Escrow</Text>
 
-      <TextInput style={styles.input} placeholder="Judul pekerjaan (mis. Desain logo)" placeholderTextColor="#666" value={title} onChangeText={setTitle} />
-      <TextInput style={styles.input} placeholder="Alamat wallet penyedia jasa" placeholderTextColor="#666" autoCapitalize="none" value={providerAddress} onChangeText={setProviderAddress} />
-      <TextInput style={styles.input} keyboardType="decimal-pad" placeholder="Nominal (SOL)" placeholderTextColor="#666" value={amount} onChangeText={setAmount} />
+      <TextInput style={styles.input} accessibilityLabel="Judul" placeholder="Judul pekerjaan (mis. Desain logo)" placeholderTextColor="#666" value={title} onChangeText={setTitle} />
+      <TextInput style={styles.input} accessibilityLabel="Alamat wallet" placeholder="Alamat wallet penyedia jasa" placeholderTextColor="#666" autoCapitalize="none" value={providerAddress} onChangeText={setProviderAddress} />
+      <TextInput style={styles.input} keyboardType="decimal-pad" accessibilityLabel="Nominal" placeholder="Nominal (SOL)" placeholderTextColor="#666" value={amount} onChangeText={setAmount} />
 
       <View className="flex-row gap-2">
         {SUPPORTED_ASSETS.slice(0, 2).map((a) => (
