@@ -30,8 +30,9 @@ type SolPrivyWallet = {
   publicKey?: string
 }
 
-export default function ContractDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+export default function ContractDetail({ contractId: contractIdProp }: { contractId?: string }) {
+  const { id: routeId } = useLocalSearchParams<{ id: string }>()
+  const id = contractIdProp ?? routeId
   const router = useRouter()
   const [contract, setContract] = useState<EscrowContract | null>(null)
   const [busy, setBusy] = useState<'fund' | 'release' | 'airdrop' | null>(null)

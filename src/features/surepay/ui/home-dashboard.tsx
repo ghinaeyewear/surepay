@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useRouter } from 'expo-router'
+import { setDemoView } from '@/features/surepay/data-access/demo-session'
 import { Text } from 'heroui-native'
 import { useEmbeddedSolanaWallet } from '@privy-io/expo'
 
@@ -62,7 +63,7 @@ export function SurepayHome() {
         {balance !== null && <Text className="text-sm text-neutral-400">Saldo: {balance} SOL</Text>}
       </View>
 
-      <Text onPress={() => { console.log('PUSH CREATE'); try { router.push('/create') } catch (e) { console.log('PUSH ERR', String(e)) } }} className="rounded-2xl bg-violet-600 py-4 text-center font-bold text-white">
+      <Text onPress={() => { console.log('PUSH CREATE'); setDemoView('create') }} className="rounded-2xl bg-violet-600 py-4 text-center font-bold text-white">
         + Buat Kontrak Escrow
       </Text>
 
@@ -77,7 +78,7 @@ export function SurepayHome() {
           <Text className={`text-xs font-semibold ${STATUS_COLORS[c.status] ?? 'text-neutral-400'}`}>
             {c.status.replace('_', ' ').toUpperCase()}
           </Text>
-          <Text onPress={() => router.push(`/contract/${c.id}`)} className="mt-1 text-xs text-violet-400">
+          <Text onPress={() => setDemoView(`contract:${c.id}`)} className="mt-1 text-xs text-violet-400">
             Buka detail →
           </Text>
         </View>

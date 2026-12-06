@@ -40,3 +40,12 @@ export function isDemoMode(): boolean {
 export function setDemoMode(on: boolean) {
   mmkv.set('demo', on)
 }
+
+// Inline-demo navigation (expo-router push is bypassed for the demo flow).
+export function getDemoView(): string {
+  return mmkv.getString('view') ?? ''
+}
+
+export function setDemoView(v: string) {
+  mmkv.set('view', v)
+}
