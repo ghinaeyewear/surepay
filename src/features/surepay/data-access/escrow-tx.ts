@@ -29,12 +29,12 @@ export function lamportsToSol(atomic: string): number {
   return Number(atomic) / LAMPORTS_PER_SOL
 }
 
-function memoInstruction(text: string) {
-  // SPL Memo program (devnet): memo text as data
+function memoInstruction(text: string, signer: PublicKey) {
+  // SPL Memo program (devnet): memo text as data, signed by the payer
   const MEMO_PROGRAM = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr')
   return {
     programId: MEMO_PROGRAM,
-    keys: [{ pubkey: PublicKey.default, isSigner: false, isWritable: false }],
+    keys: [{ pubkey: signer, isSigner: true, isWritable: false }],
     data: Buffer.from(text, 'utf8'),
   }
 }
@@ -51,7 +51,7 @@ export async function buildDepositTransaction(opts: {
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash('confirmed')
   const tx = new Transaction({ blockhash, lastValidBlockHeight, feePayer: buyer })
   tx.add(SystemProgram.transfer({ fromPubkey: buyer, toPubkey: escrow, lamports: Number(opts.lamports) }))
-  tx.add(memoInstruction(`SUREPAY:CONTRACT:${opts.contractId}:DEPOSIT`))
+  tx.add(memoInstruction(`SUREPAY:CONTRACT:${opts.contractId}:DEPOSIT`, buyer))
   return tx
 }
 
@@ -71,7 +71,7 @@ export async function buildReleaseTransaction(opts: {
   if (sendAmount <= 0) throw new Error('Saldo escrow tidak cukup untuk fee')
   const tx = new Transaction({ blockhash, lastValidBlockHeight, feePayer: escrow })
   tx.add(SystemProgram.transfer({ fromPubkey: escrow, toPubkey: provider, lamports: sendAmount }))
-  tx.add(memoInstruction(`SUREPAY:CONTRACT:${opts.contractId}:RELEASE`))
+  tx.add(memoInstruction(`SUREPAY:CONTRACT:${opts.contractId}:RELEASE`, escrow))
   // escrow signs locally (device custody) — no user signature needed for release
   return tx
 }
